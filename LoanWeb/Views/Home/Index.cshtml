@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Loan Prediction";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Loan Default Prediction</h1>
+    <p>Enter loan details to predict repayment risk.</p>
+</div>
+
+<form asp-action="Predict" asp-controller="Loan" method="post">
+    <div class="form-group">
+        <label for="Age">Age</label>
+        <input type="number" class="form-control" id="Age" name="Age" required />
+    </div>
+    <div class="form-group">
+        <label for="Income">Income</label>
+        <input type="number" class="form-control" id="Income" name="Income" required />
+    </div>
+    <div class="form-group">
+        <label for="CreditScore">Credit Score</label>
+        <input type="number" class="form-control" id="CreditScore" name="CreditScore" required />
+    </div>
+    <div class="form-group">
+        <label for="LoanAmount">Loan Amount</label>
+        <input type="number" class="form-control" id="LoanAmount" name="LoanAmount" required />
+    </div>
+    <div class="form-group">
+        <label for="LoanDuration">Loan Duration (months)</label>
+        <input type="number" class="form-control" id="LoanDuration" name="LoanDuration" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Predict</button>
+</form>
+
+@if (ViewBag.Decision != null)
+{
+    <div class="mt-3">
+        <h3>Prediction Result</h3>
+        <p style="color: @ViewBag.RiskColor; font-weight: bold;">Decision: @ViewBag.Decision</p>
+        <p>Confidence: @ViewBag.Confidence</p>
+    </div>
+}

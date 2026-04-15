@@ -1,0 +1,206 @@
+﻿@{
+    ViewData["Title"] = "Loan Prediction";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Loan Default Prediction</h1>
+    <p>Enter loan details to predict repayment risk.</p>
+</div>
+
+<!-- VALIDATION SUMMARY: Show if there are errors -->
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <h4 class="alert-heading"> Please Fix the Highlighted Errors</h4>
+        <p>We found @ViewData.ModelState.ErrorCount issue(s) with your input. Please correct them below and try again.</p>
+        <hr />
+        <p class="mb-0">
+            <strong>Required fixes:</strong>
+            <ul class="mb-0" style="margin-top: 8px;">
+                @foreach (var key in ViewData.ModelState.Keys)
+                {
+                    var errors = ViewData.ModelState[key].Errors;
+                    if (errors.Count > 0)
+                    {
+                        foreach (var error in errors)
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    }
+                }
+            </ul>
+        </p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form asp-action="Predict" asp-controller="Loan" method="post">
+    <!-- AGE FIELD -->
+    <div class="form-group mb-3">
+        <label for="Age" class="form-label">Age <span class="text-danger">*</span></label>
+        @{
+            var ageHasError = ViewData.ModelState["Age"]?.Errors.Count > 0;
+        }
+        <input type="number" 
+               class="form-control @(ageHasError ? "is-invalid" : "")" 
+               id="Age" 
+               name="Age" 
+               placeholder="Enter your age (minimum 18)"
+               required />
+        @if (ageHasError)
+        {
+            <span class="invalid-feedback d-block">@ViewData.ModelState["Age"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+
+    <!-- INCOME FIELD -->
+    <div class="form-group mb-3">
+        <label for="Income" class="form-label">Annual Income <span class="text-danger">*</span></label>
+        @{
+            var incomeHasError = ViewData.ModelState["Income"]?.Errors.Count > 0;
+        }
+        <input type="number" 
+               class="form-control @(incomeHasError ? "is-invalid" : "")" 
+               id="Income" 
+               name="Income" 
+               placeholder="Enter your annual income"
+               required />
+        @if (incomeHasError)
+        {
+            <span class="invalid-feedback d-block">@ViewData.ModelState["Income"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+
+    <!-- CREDIT SCORE FIELD -->
+    <div class="form-group mb-3">
+        <label for="CreditScore" class="form-label">Credit Score <span class="text-danger">*</span></label>
+        @{
+            var creditHasError = ViewData.ModelState["CreditScore"]?.Errors.Count > 0;
+        }
+        <input type="number" 
+               class="form-control @(creditHasError ? "is-invalid" : "")" 
+               id="CreditScore" 
+               name="CreditScore" 
+               placeholder="Enter credit score (300-900)"
+               required />
+        <small class="form-text text-muted">Score should be between 300 and 900</small>
+        @if (creditHasError)
+        {
+            <span class="invalid-feedback d-block">@ViewData.ModelState["CreditScore"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+
+    <!-- LOAN AMOUNT FIELD -->
+    <div class="form-group mb-3">
+        <label for="LoanAmount" class="form-label">Loan Amount <span class="text-danger">*</span></label>
+        @{
+            var amountHasError = ViewData.ModelState["LoanAmount"]?.Errors.Count > 0;
+        }
+        <input type="number" 
+               class="form-control @(amountHasError ? "is-invalid" : "")" 
+               id="LoanAmount" 
+               name="LoanAmount" 
+               placeholder="Enter loan amount"
+               required />
+        @if (amountHasError)
+        {
+            <span class="invalid-feedback d-block">@ViewData.ModelState["LoanAmount"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+
+    <!-- LOAN DURATION FIELD -->
+    <div class="form-group mb-3">
+        <label for="LoanDuration" class="form-label">Loan Duration (months) <span class="text-danger">*</span></label>
+        @{
+            var durationHasError = ViewData.ModelState["LoanDuration"]?.Errors.Count > 0;
+        }
+        <input type="number" 
+               class="form-control @(durationHasError ? "is-invalid" : "")" 
+               id="LoanDuration" 
+               name="LoanDuration" 
+               placeholder="Enter duration in months (minimum 1)"
+               required />
+        @if (durationHasError)
+        {
+            <span class="invalid-feedback d-block">@ViewData.ModelState["LoanDuration"].Errors[0].ErrorMessage</span>
+        }
+    </div>
+
+    <!-- SUBMIT BUTTON -->
+    <div class="form-group my-4">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-circle"></i> Check Loan Risk
+        </button>
+        <span class="text-muted ms-2">* Required fields</span>
+    </div>
+</form>
+
+<!-- PREDICTION RESULT: Show only if validation passed and prediction was made -->
+@if (ViewBag.Decision != null)
+{
+    <div class="mt-5 p-4 border rounded-3" style="background-color: #f8f9fa;">
+        <h3 class="mb-4"> Loan Risk Assessment Result</h3>
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Decision:</strong></p>
+                <p style="color: @ViewBag.RiskColor; font-weight: bold; font-size: 1.25rem;">
+                    @ViewBag.Decision
+                </p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Confidence:</strong></p>
+                <div class="progress" style="height: 30px;">
+                    <div class="progress-bar" 
+                         role="progressbar" 
+                         style="width: @(ViewBag.Confidence?.Replace("%", "")); background-color: @ViewBag.RiskColor;" 
+                         aria-valuenow="@(ViewBag.Confidence?.Replace("%", ""))" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        @ViewBag.Confidence
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Check Another Application</a>
+        </div>
+    </div>
+}
+
+<!-- CUSTOM VALIDATION STYLES -->
+<style>
+    .form-control.is-invalid {
+        border-color: #dc3545;
+        border-width: 2px;
+    }
+
+    .form-control.is-invalid:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+
+    .invalid-feedback {
+        color: #dc3545;
+        font-weight: 500;
+        font-size: 0.95rem;
+        margin-top: 0.5rem;
+    }
+
+    .text-danger {
+        color: #dc3545;
+    }
+
+    .alert {
+        border-left: 4px solid #dc3545;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress {
+        border-radius: 0.5rem;
+        background-color: #e9ecef;
+    }
+</style>
